@@ -2,6 +2,8 @@
 
 > Cinematic AI video creator: concept, script, storyboard, shot list, visual and audio prompts, editing and delivery guidance.
 
+**Live demo:** <https://maruyaofficial-code.github.io/MaruyaAi-Web/>
+
 A small static web app that turns a single video idea into a structured, shot-by-shot cinematic plan. Enter a scene, optionally pick a style preset, aspect ratio, target duration and shot count, and MaruyaAi drafts:
 
 - scene number and beat (establishing, approach, detail, peak, reaction, resolution, ...)
