@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaruyaAi — Cinematic AI Video Prompt Studio</title>
+  <meta name="description" content="MaruyaAi turns a single video idea into a shot-by-shot cinematic plan: shot sizes, camera moves, visual prompts, audio prompts and negative prompts. Runs entirely in your browser.">
+  <meta name="theme-color" content="#0a0b0f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2314161e'/%3E%3Ccircle cx='24' cy='24' r='13' fill='none' stroke='%23e6a85c' stroke-width='2.6'/%3E%3Cpath d='M21 17.5 31.5 24 21 30.5Z' fill='%23e6a85c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="mark-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2bd7a"/>
+            <stop offset="1" stop-color="#c98b3f"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="#14161e" stroke="#332c3a" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="13" fill="none" stroke="url(#mark-gradient)" stroke-width="2.2"/>
+        <path d="M21 17.5 L31.5 24 L21 30.5 Z" fill="url(#mark-gradient)"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">MaruyaAi</span>
+        <span class="brand-tag">Cinematic AI Video Studio</span>
+      </div>
+    </div>
+    <p class="header-note">Client-side prompt planner &middot; no API keys</p>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <p class="hero-kicker">Prompt studio</p>
+      <h1>Turn one idea into a <em>shot-by-shot cinematic plan</em>.</h1>
+      <p class="hero-lead">Describe a scene, choose a look, and MaruyaAi drafts the shot sizes, camera moves, visual prompts, audio prompts and negative prompts &mdash; ready to paste into your AI video generator. Everything runs in your browser.</p>
+    </section>
+
+    <div class="studio">
+      <aside class="controls panel" aria-labelledby="controls-title">
+        <form id="plan-form" novalidate>
+          <h2 id="controls-title" class="panel-title">Plan a sequence</h2>
+
+          <div class="field">
+            <label for="idea" class="field-label">Video idea or scene</label>
+            <textarea id="idea" name="idea" rows="4" maxlength="400" required
+              placeholder="e.g. A lone engineer wakes a dormant orbital station as one light flickers on"></textarea>
+            <p class="field-hint">One clear scene or concept. Subject, place and mood help most.</p>
+          </div>
+
+          <div id="examples" class="examples" aria-label="Example ideas">
+            <span class="examples-label">Try an idea</span>
+            <button type="button" class="idea-chip" data-idea="A lone engineer wakes a dormant orbital station as one light flickers on">Orbital station wake-up</button>
+            <button type="button" class="idea-chip" data-idea="A detective finds a hidden letter in a rain-soaked alley at midnight">Noir alley discovery</button>
+            <button type="button" class="idea-chip" data-idea="A courier rides a young dragon across a storm-lit mountain pass at dawn">Dragon courier at dawn</button>
+            <button type="button" class="idea-chip" data-idea="A street-food vendor works a sizzling grill in a busy night market">Night market grill</button>
+          </div>
+
+          <div class="field">
+            <label for="style" class="field-label">Style preset</label>
+            <select id="style" name="style"></select>
+            <p id="style-blurb" class="field-hint"></p>
+          </div>
+
+          <fieldset class="field field-aspect">
+            <legend class="field-label">Aspect ratio</legend>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="aspect" value="16:9" checked>
+                <span>16:9</span>
+              </label>
+              <label>
+                <input type="radio" name="aspect" value="9:16">
+                <span>9:16</span>
+              </label>
+              <label>
+                <input type="radio" name="aspect" value="1:1">
+                <span>1:1</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="duration" class="field-label">Target duration</label>
+              <select id="duration" name="duration"></select>
+            </div>
+            <div class="field">
+              <label for="shot-count" class="field-label">Shot count</label>
+              <select id="shot-count" name="shot-count"></select>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-block" id="generate-btn">Generate shot plan</button>
+        </form>
+      </aside>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-head panel">
+          <div class="results-heading">
+            <h2 id="results-title" tabindex="-1">Shot plan</h2>
+            <div id="plan-summary" class="meta-chips" hidden></div>
+          </div>
+          <button type="button" id="copy-all" class="btn btn-secondary" hidden>Copy all</button>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <p class="empty-title">Your shot plan will appear here</p>
+          <p class="empty-text">Each scene includes a shot size and camera move, a cinematic visual prompt, an audio prompt for music and SFX, and a negative prompt. Copy shots one by one or copy the whole plan.</p>
+        </div>
+
+        <div id="plan-output" class="plan-output"></div>
+      </section>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">MaruyaAi Studio runs entirely in your browser and needs JavaScript enabled to generate shot plans.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-brief"><strong>MaruyaAi</strong> &mdash; Cinematic AI video creator: concept, script, storyboard, shot list, visual and audio prompts, editing and delivery guidance.</p>
+    <p class="footer-note">Client-side starter studio built on the MaruyaAi persona brief &middot; no API keys, no backend &middot; works on any static host.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/engine.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

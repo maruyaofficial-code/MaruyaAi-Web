@@ -1,0 +1,17 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Local env / secrets (not needed by this static app)
+.env
+.env.*
+node_modules/
